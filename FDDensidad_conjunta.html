@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Densidad Conjunta</title>
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+<style>
+    body {
+        font-family: Arial;
+        background: #0f172a;
+        color: white;
+        text-align: center;
+    }
+
+    h1 {
+        color: #38bdf8;
+    }
+
+    .card {
+        background: #1e293b;
+        padding: 20px;
+        margin: 20px;
+        border-radius: 10px;
+    }
+
+    #grafica {
+        width: 90%;
+        height: 500px;
+        margin: auto;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>Densidad Conjunta</h1>
+
+<div class="card">
+<p>
+Si X y Y son variables continuas, su densidad conjunta es:
+</p>
+
+<p style="font-size: 20px;">
+P((X,Y) ∈ R) = ∬ f(x,y) dx dy
+</p>
+</div>
+
+<div id="grafica"></div>
+
+<script>
+// Función de densidad (ejemplo tipo normal)
+function f(x, y) {
+    return Math.exp(-(x*x + y*y));
+}
+
+let x = [], y = [];
+for (let i = -3; i <= 3; i += 0.2) {
+    x.push(i);
+    y.push(i);
+}
+
+let z = [];
+
+for (let i = 0; i < x.length; i++) {
+    let fila = [];
+    for (let j = 0; j < y.length; j++) {
+        fila.push(f(x[i], y[j]));
+    }
+    z.push(fila);
+}
+
+let data = [{
+    x: x,
+    y: y,
+    z: z,
+    type: 'surface'
+}];
+
+let layout = {
+    title: "f(x,y) - Densidad Conjunta",
+    scene: {
+        xaxis: {title: "X"},
+        yaxis: {title: "Y"},
+        zaxis: {title: "f(x,y)"}
+    },
+    paper_bgcolor: "#0f172a",
+    font: {color: "white"}
+};
+
+Plotly.newPlot('grafica', data, layout);
+</script>
+
+</body>
+</html>

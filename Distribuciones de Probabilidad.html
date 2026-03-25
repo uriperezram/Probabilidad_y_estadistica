@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Distribución Normal Interactiva</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{
+    font-family: Arial;
+    background:#0f172a;
+    color:white;
+    text-align:center;
+}
+
+.container{
+    width:80%;
+    margin:auto;
+}
+
+.controls{
+    background:#1e293b;
+    padding:15px;
+    border-radius:10px;
+    margin-top:20px;
+}
+
+input{
+    width:60%;
+}
+
+canvas{
+    background:white;
+    border-radius:10px;
+    margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Distribución Normal Interactiva</h1>
+
+<p>La distribución normal es una de las más importantes en estadística. Su densidad está dada por:</p>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <mi>f</mi>
+  <mo stretchy="false">(</mo>
+  <mi>x</mi>
+  <mo stretchy="false">)</mo>
+  <mo>=</mo>
+  <mfrac>
+    <mn>1</mn>
+    <mrow>
+      <mi>&#x3C3;</mi>
+      <msqrt>
+        <mn>2</mn>
+        <mi>&#x3C0;</mi>
+      </msqrt>
+    </mrow>
+  </mfrac>
+  <msup>
+    <mi>e</mi>
+    <mrow data-mjx-texclass="ORD">
+      <mo>&#x2212;</mo>
+      <mfrac>
+        <mrow>
+          <mo stretchy="false">(</mo>
+          <mi>x</mi>
+          <mo>&#x2212;</mo>
+          <mi>&#x3BC;</mi>
+          <msup>
+            <mo stretchy="false">)</mo>
+            <mn>2</mn>
+          </msup>
+        </mrow>
+        <mrow>
+          <mn>2</mn>
+          <msup>
+            <mi>&#x3C3;</mi>
+            <mn>2</mn>
+          </msup>
+        </mrow>
+      </mfrac>
+    </mrow>
+  </msup>
+</math>
+
+<h1>Donde 
+ es la media y 
+ es la desviación estándar.
+
+Media = <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>&#x3BC;</mi>
+</math>
+Mediana = <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>&#x3BC;</mi>
+</math>
+Moda = <math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mi>&#x3BC;</mi>
+</math>/<h1>
+
+<div class="controls">
+    <p>Media (μ): <span id="muVal">0</span></p>
+    <input type="range" id="mu" min="-5" max="5" step="0.1" value="0">
+
+    <p>Desviación estándar (σ): <span id="sigmaVal">1</span></p>
+    <input type="range" id="sigma" min="0.1" max="3" step="0.1" value="1">
+</div>
+
+<canvas id="grafica" width="600" height="400"></canvas>
+
+</div>
+
+<script>
+let ctx = document.getElementById("grafica").getContext("2d");
+
+let muSlider = document.getElementById("mu");
+let sigmaSlider = document.getElementById("sigma");
+
+let muVal = document.getElementById("muVal");
+let sigmaVal = document.getElementById("sigmaVal");
+
+// función normal
+function normal(x, mu, sigma){
+    return (1/(sigma*Math.sqrt(2*Math.PI))) *
+           Math.exp(-Math.pow(x-mu,2)/(2*sigma*sigma));
+}
+
+// generar datos
+function generarDatos(mu, sigma){
+    let xVals = [];
+    let yVals = [];
+
+    for(let x = -10; x <= 10; x += 0.1){
+        xVals.push(x.toFixed(2));
+        yVals.push(normal(x, mu, sigma));
+    }
+
+    return {xVals, yVals};
+}
+
+// crear gráfica
+let datos = generarDatos(0,1);
+
+let chart = new Chart(ctx, {
+    type: "line",
+    data: {
+        labels: datos.xVals,
+        datasets: [{
+            label: "Distribución Normal",
+            data: datos.yVals,
+            borderWidth: 2,
+            fill: false
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            x: { title: { display: true, text: "x" }},
+            y: { title: { display: true, text: "f(x)" }}
+        }
+    }
+});
+
+// actualizar gráfica
+function actualizar(){
+    let mu = parseFloat(muSlider.value);
+    let sigma = parseFloat(sigmaSlider.value);
+
+    muVal.innerText = mu;
+    sigmaVal.innerText = sigma;
+
+    let datos = generarDatos(mu, sigma);
+
+    chart.data.labels = datos.xVals;
+    chart.data.datasets[0].data = datos.yVals;
+    chart.update();
+}
+
+// eventos
+muSlider.addEventListener("input", actualizar);
+sigmaSlider.addEventListener("input", actualizar);
+
+// inicializar valores
+actualizar();
+
+</script>
+
+</body>
+</html>

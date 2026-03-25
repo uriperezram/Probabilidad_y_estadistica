@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Distribución Multivariada con Regresión</title>
+
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+<p>Una distribución multivariada describe simultáneamente varias variables aleatorias. Por ejemplo, estatura y peso, o ingreso y gasto.</p>
+<style>
+    body {
+        font-family: 'Segoe UI', sans-serif;
+        background: #0f172a;
+        color: white;
+        text-align: center;
+    }
+
+    h1 {
+        color: #38bdf8;
+    }
+
+    .card {
+        background: #1e293b;
+        padding: 20px;
+        border-radius: 15px;
+        margin: 20px;
+    }
+
+    input {
+        width: 200px;
+    }
+
+    #grafica {
+        height: 500px;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>Distribución Multivariada con Línea de Regresión</h1>
+
+<div class="card">
+<p>
+Relación entre dos variables aleatorias (ejemplo: estatura y peso) y su
+<b>línea de regresión</b>.
+</p>
+</div>
+
+<div class="card">
+<label>Correlación (ρ): </label>
+<input type="range" id="rho" min="-0.9" max="0.9" step="0.1" value="0">
+<p id="valorRho">ρ = 0</p>
+</div>
+
+<div id="grafica"></div>
+
+<script>
+function generarDatos(rho) {
+    let x = [];
+    let y = [];
+
+    for (let i = 0; i < 200; i++) {
+        let u = Math.random();
+        let v = Math.random();
+
+        let z1 = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+        let z2 = Math.sqrt(-2 * Math.log(u)) * Math.sin(2 * Math.PI * v);
+
+        let X = z1;
+        let Y = rho * z1 + Math.sqrt(1 - rho * rho) * z2;
+
+        x.push(X);
+        y.push(Y);
+    }
+
+    return {x, y};
+}
+
+// Calcular regresión lineal
+function calcularRegresion(x, y) {
+    let n = x.length;
+    let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+
+    for (let i = 0; i < n; i++) {
+        sumX += x[i];
+        sumY += y[i];
+        sumXY += x[i] * y[i];
+        sumXX += x[i] * x[i];
+    }
+
+    let pendiente = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
+    let intercepto = (sumY - pendiente * sumX) / n;
+
+    return {pendiente, intercepto};
+}
+
+function actualizarGrafica() {
+    let rho = parseFloat(document.getElementById("rho").value);
+    document.getElementById("valorRho").innerText = "ρ = " + rho;
+
+    let datos = generarDatos(rho);
+    let x = datos.x;
+    let y = datos.y;
+
+    let reg = calcularRegresion(x, y);
+
+    // Línea de regresión
+    let xLinea = [-3, 3];
+    let yLinea = xLinea.map(val => reg.pendiente * val + reg.intercepto);
+
+    let puntos = {
+        x: x,
+        y: y,
+        mode: 'markers',
+        type: 'scatter',
+        name: 'Datos',
+        marker: { size: 6 }
+    };
+
+    let linea = {
+        x: xLinea,
+        y: yLinea,
+        mode: 'lines',
+        type: 'scatter',
+        name: 'Regresión',
+        line: { width: 4 }
+    };
+
+    let layout = {
+        title: "Distribución + Línea de Regresión",
+        xaxis: {title: "Variable X"},
+        yaxis: {title: "Variable Y"},
+        paper_bgcolor: "#0f172a",
+        plot_bgcolor: "#0f172a",
+        font: {color: "white"}
+    };
+
+    Plotly.newPlot('grafica', [puntos, linea], layout);
+}
+
+document.getElementById("rho").addEventListener("input", actualizarGrafica);
+
+// Inicial
+actualizarGrafica();
+</script>
+
+</body>
+</html>

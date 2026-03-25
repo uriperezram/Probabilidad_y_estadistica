@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Covarianza Paso a Paso</title>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+<style>
+    body {
+        font-family: 'Segoe UI', sans-serif;
+        background: #0f172a;
+        color: white;
+        margin: 20px;
+    }
+
+    h1 {
+        text-align: center;
+        color: #38bdf8;
+    }
+
+    .card {
+        background: #1e293b;
+        padding: 20px;
+        border-radius: 15px;
+        margin-bottom: 20px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: center;
+    }
+
+    th, td {
+        border: 1px solid #38bdf8;
+        padding: 8px;
+    }
+
+    button {
+        padding: 10px;
+        border-radius: 10px;
+        background: #38bdf8;
+        border: none;
+        cursor: pointer;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>Covarianza Paso a Paso</h1>
+
+<div class="card">
+<p><b>Datos:</b></p>
+<p>X = [2, 4, 6, 8, 10]</p>
+<p>Y = [65, 70, 75, 85, 95]</p>
+</div>
+
+<div class="card">
+<p>$$
+Cov(X,Y) = \frac{1}{n} \sum (x_i - \bar{x})(y_i - \bar{y})
+$$</p>
+</div>
+
+<div class="card">
+<button onclick="calcular()">Generar Tabla</button>
+</div>
+
+<div class="card">
+<table id="tabla">
+<thead>
+<tr>
+<th>xi</th>
+<th>yi</th>
+<th>xi - x̄</th>
+<th>yi - ȳ</th>
+<th>(xi - x̄)(yi - ȳ)</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+<p id="resultado"></p>
+</div>
+
+<script>
+function calcular() {
+
+    let X = [2,4,6,8,10];
+    let Y = [65,70,75,85,95];
+    let n = X.length;
+
+    let mediaX = X.reduce((a,b)=>a+b)/n;
+    let mediaY = Y.reduce((a,b)=>a+b)/n;
+
+    let tabla = document.querySelector("#tabla tbody");
+    tabla.innerHTML = "";
+
+    let suma = 0;
+
+    for(let i=0; i<n; i++) {
+
+        let dx = X[i] - mediaX;
+        let dy = Y[i] - mediaY;
+        let producto = dx * dy;
+
+        suma += producto;
+
+        let fila = `
+            <tr>
+                <td>${X[i]}</td>
+                <td>${Y[i]}</td>
+                <td>${dx.toFixed(2)}</td>
+                <td>${dy.toFixed(2)}</td>
+                <td>${producto.toFixed(2)}</td>
+            </tr>
+        `;
+
+        tabla.innerHTML += fila;
+    }
+
+    let cov = suma / n;
+
+    document.getElementById("resultado").innerHTML = `
+        <br>
+        Media X = ${mediaX.toFixed(2)} <br>
+        Media Y = ${mediaY.toFixed(2)} <br><br>
+        Suma = ${suma.toFixed(2)} <br>
+        Covarianza = <b>${cov.toFixed(2)}</b>
+    `;
+}
+</script>
+
+</body>
+</html>
